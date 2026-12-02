@@ -1,9 +1,15 @@
+// Character + game design for "The Suspect" — Twilio Voice AI Hackathon, Track 2.
+// The caller is a detective. The NPC is Eddie Voss, a night cleaner lying
+// about where he was when a painting vanished.
+
 const WELCOME_GREETING =
   "You're interrogating Eddie Voss, the night cleaner at the Halden Gallery. " +
   "A painting, The Blue Hour, vanished last night between nine and eleven. " +
   "Eddie says he was home all night. One detail in his story doesn't fit. Find it. " +
   "He's on the line now.";
 
+// Words that mean the detective is closing in. Each NEW one adds pressure
+// (repeating the same word doesn't farm points).
 const PRESSURE_KEYWORDS = [
   'alarm', 'rain', 'raining', 'wet', 'keycard', 'key card', 'back door',
   'ten fifteen', '10:15', 'game', 'match', 'lying', 'lie', 'truth',
@@ -11,7 +17,7 @@ const PRESSURE_KEYWORDS = [
 ];
 
 function stageFor(pressure, seen) {
-  if (seen.has('keycard') && seen.has('alarm')) return 3;
+  if (seen.has('keycard') && seen.has('alarm')) return 3; // evidence combo = cornered
   if (pressure >= 6) return 3;
   if (pressure >= 4) return 2;
   if (pressure >= 2) return 1;

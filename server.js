@@ -1,3 +1,7 @@
+// The Suspect — Twilio Conversation Relay server.
+// Twilio handles speech-to-text + text-to-speech on the call; this server
+// receives the caller's words as text, asks Gemini to reply in character
+// (Eddie Voss), and streams the reply back for Twilio to speak.
 require('dotenv').config();
 const express = require('express');
 const { WebSocketServer } = require('ws');
@@ -13,6 +17,7 @@ app.use(express.urlencoded({ extended: false }));
 
 app.get('/', (req, res) => res.send('The Suspect is listening.'));
 
+// Twilio hits this when the number is called; we hand the call to Conversation Relay.
 app.post('/twiml', (req, res) => {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const wsUrl = `wss://${host}/ws`;
@@ -33,11 +38,11 @@ const wss = new WebSocketServer({ server, path: '/ws' });
 
 wss.on('connection', (ws) => {
   const session = {
-    history: [],
-    pressure: 0,
+    history: [],          // Gemini chat history for this call
+    pressure: 0,          // how cornered Eddie feels
     seenKeywords: new Set(),
     confessed: false,
-    busy: false,
+    busy: false,          // one reply at a time
   };
 
   const sendText = (token, last) => ws.send(JSON.stringify({ type: 'text', token, last }));
@@ -47,6 +52,7 @@ wss.on('connection', (ws) => {
     try { msg = JSON.parse(raw.toString()); } catch { return; }
 
     if (msg.type === 'setup') { console.log('Call started:', msg.callSid); return; }
+    // Caller barged in: Twilio already stopped the TTS; nothing to flush here.
     if (msg.type === 'interrupt') return;
     if (msg.type !== 'prompt' || !msg.voicePrompt) return;
     if (session.busy) return;
@@ -54,6 +60,7 @@ wss.on('connection', (ws) => {
 
     const callerText = msg.voicePrompt.trim();
 
+    // Pressure tracking: each new evidence keyword tightens the screws.
     const low = callerText.toLowerCase();
     for (const kw of PRESSURE_KEYWORDS) {
       if (low.includes(kw) && !session.seenKeywords.has(kw)) {
@@ -73,7 +80,7 @@ wss.on('connection', (ws) => {
         config: {
           systemInstruction: buildSystemPrompt(stage),
           temperature: 0.9,
-          maxOutputTokens: 120,
+          maxOutputTokens: 120, // short replies = snappy phone call
         },
       });
       let full = '';
@@ -84,6 +91,7 @@ wss.on('connection', (ws) => {
       sendText('', true);
       session.history.push({ role: 'model', parts: [{ text: full }] });
 
+      // Confession delivered: give it a beat, then end the call cleanly.
       if (stage === 3 && !session.confessed) {
         session.confessed = true;
         setTimeout(() => {
