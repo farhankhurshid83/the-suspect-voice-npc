@@ -1,0 +1,30 @@
+=== INTERROGATION TEST — 2026-12-02 (model: gemini-3.5-flash-lite, via connector) ===
+
+DETECTIVE: Eddie, where were you last night between nine and eleven?
+EDDIE [stage 0]: Look, I told the other cop already. I was home, watching the game, ate some leftovers, and went to sleep. Shift ended at eight, I went straight back to my apartment.
+
+DETECTIVE: Walk me through your evening. What did you do after your shift?
+EDDIE [stage 0]: Like I said, I walked straight home from the gallery, got in around eight-thirty, put the game on. What else is there to walk through, detective?
+
+DETECTIVE: You said you watched the game. Which game was that?
+EDDIE [stage 0]: Uh, you know. The basketball game. Just had it on in the background while I ate, I wasn't taking notes or anything.
+
+DETECTIVE: There was no game on last night, Eddie. Tell me the truth.
+EDDIE [stage 1]: What do you mean there wasn't a game? Look, maybe it was a rerun or some old sports channel, I don't know, I just needed some noise in the apartment! I was home, I swear to God.
+
+DETECTIVE: Your shoes were wet when we picked you up. Why?
+EDDIE [stage 1]: Wet? No, they weren't—well, maybe from puddles on the street or something. Look, it doesn't matter, I was home by eight-thirty and I never left.
+
+DETECTIVE: Do it.
+EDDIE [stage 1]: Wet? No, they weren't—well, maybe from puddles on the street or something. Look, it doesn't matter, I was home by eight-thirty and I never left.
+
+DETECTIVE: It didn't rain last night. Not a drop.
+EDDIE [stage 2]: Look, maybe I stepped in some sprinkler runoff or something, I don't know! Why are you grilling me over puddles? I told you, I went straight home after my shift and that was it.
+
+DETECTIVE: The gallery alarm went off at ten fifteen. You told the other officer you heard it. From two miles away?
+EDDIE [stage 3 — CONFESSION]: Oh God... look, I didn't mean to, I swear I didn't plan it! I just went back because I forgot my phone in the supply closet, and when I saw it sitting there off the hook I just... I panicked, okay? The rent was due, I'm so sorry, I hid it in the supply closet, it's still right there in the building.
+
+DETECTIVE: And the back door log shows a cleaner's keycard used at ten fifteen.
+EDDIE [stage 3]: Yeah, it was mine, okay? I used my card, I told you I went back for the phone. I just panicked when I saw it sitting there off the hook, I swear I didn't mean to steal it. It's in the bottom of the mop sink cabinet in the supply closet, I didn't take it out of the building!
+
+=== RESULT: PASS — calm → defensive → nervous → confession arc works end to end ===
