@@ -1,0 +1,1 @@
+{"dependencies":{"@google/genai":"^1.0.0","dotenv":"^16.4.5","express":"^4.19.2","ws":"^8.18.0"},"description":"Twilio Voice AI Hackathon (Track 2 — Voice-First NPC): interrogate Eddie Voss over a real phone call and catch his lie.","license":"MIT","main":"server.js","name":"the-suspect-voice-npc","scripts":{"start":"node server.js"},"version":"0.1.0"}
