@@ -94,7 +94,10 @@ wss.on('connection', (ws) => {
         const t = chunk.text || '';
         if (t) { full += t; sendText(t, false); }
       }
-      sendText('', true);
+      // Empty reply (e.g. token budget eaten by model thinking): never leave
+      // the caller in silence — use the in-character fallback instead.
+      if (!full.trim()) sendText("Sorry, detective... my head's spinning. Say that again?", true);
+      else sendText('', true);
       session.history.push({ role: 'model', parts: [{ text: full }] });
 
       // Confession delivered: give it a beat, then end the call cleanly.
