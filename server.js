@@ -10,6 +10,9 @@ const { buildSystemPrompt, WELCOME_GREETING, PRESSURE_KEYWORDS, stageFor } = req
 
 const PORT = process.env.PORT || 8080;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+if (!process.env.GEMINI_API_KEY) {
+  console.error('WARNING: GEMINI_API_KEY is not set — Eddie will only speak his fallback line. Set it in the host env (Render: Environment tab).');
+}
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const app = express();
@@ -18,7 +21,8 @@ app.use(express.urlencoded({ extended: false }));
 app.get('/', (req, res) => res.send('The Suspect is listening.'));
 
 // Twilio hits this when the number is called; we hand the call to Conversation Relay.
-app.post('/twiml', (req, res) => {
+// Accept both POST (Twilio default) and GET so the webhook works either way.
+const twimlHandler = (req, res) => {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const wsUrl = `wss://${host}/ws`;
   res.type('text/xml').send(`<?xml version="1.0" encoding="UTF-8"?>
@@ -31,7 +35,9 @@ app.post('/twiml', (req, res) => {
       interruptible="true" />
   </Connect>
 </Response>`);
-});
+};
+app.post('/twiml', twimlHandler);
+app.get('/twiml', twimlHandler);
 
 const server = app.listen(PORT, () => console.log(`Listening on :${PORT}`));
 const wss = new WebSocketServer({ server, path: '/ws' });
